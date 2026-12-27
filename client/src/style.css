@@ -70,7 +70,7 @@ label {
 .panel {
   background: white;
   padding: clamp(18px, 3vw, 36px);
-  border: 1px solid #e3e1d9;
+  box-shadow: 0 4px 24px #28231808;
   border-radius: 18px;
 }
 .panel h2 {
@@ -146,9 +146,99 @@ input {
   background: #ff592b;
   color: #181817;
 }
-[role='status'] {
-  margin-top: 18px;
-  line-height: 1.4;
+.toast {
+  position: fixed;
+  z-index: 10;
+  overflow: hidden;
+  top: max(16px, env(safe-area-inset-top));
+  right: 16px;
+  max-width: min(380px, calc(100vw - 32px));
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 10px 10px 16px;
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 2px 6px #1717110a, 0 10px 32px #1717111a;
+  font-size: 15px;
+  line-height: 1.45;
+  animation: toast-in 300ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.toast[data-closing='true'] {
+  pointer-events: none;
+  animation: toast-out 180ms ease-in both;
+}
+.toast span {
+  flex: 0 0 26px;
+  text-align: center;
+  line-height: 26px;
+  border-radius: 50%;
+  font-weight: bold;
+}
+.toast.success span {
+  background: #e1f5e9;
+  color: #11663e;
+}
+.toast.error span {
+  background: #ffebe7;
+  color: #ad3021;
+}
+.toast-timer {
+  margin-left: auto;
+  color: #66645f;
+  font: 13px Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: normal;
+}
+.toast-timer i {
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: #20965d;
+  transform-origin: left;
+  animation: countdown linear forwards;
+}
+.error .toast-timer i {
+  background: #d34a37;
+}
+@keyframes countdown {
+  to {
+    transform: scaleX(0);
+  }
+}
+.toast button {
+  flex: 0 0 36px;
+  height: 36px;
+  border: none;
+  background: transparent;
+  color: #716f69;
+  font-size: 21px;
+  transition: background-color 150ms;
+}
+.toast button:hover {
+  background: #f5f4f1;
+  color: #181817;
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+}
+@keyframes toast-out {
+  to {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toast-timer i {
+    animation-timing-function: steps(3);
+  }
+  .toast,
+  .toast[data-closing='true'] {
+    animation-duration: 1ms;
+  }
 }
 @media (max-width: 780px) {
   main {

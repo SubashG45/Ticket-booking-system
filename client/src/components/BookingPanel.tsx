@@ -2,12 +2,34 @@ import { useEffect, useState } from 'react'
 
 type Ticket = { id: string; name: string; remaining: number; price: number }
 
+const toastSeconds = 3
+
+function ToastTimer() {
+  const [remaining, setRemaining] = useState(toastSeconds)
+
+  useEffect(() => {
+    const start = performance.now()
+    const timer = window.setInterval(() => {
+      const elapsed = Math.floor((performance.now() - start) / 1000)
+      setRemaining(Math.max(0, toastSeconds - elapsed))
+    }, 100)
+    return () => window.clearInterval(timer)
+  }, [])
+
+  return (
+    <small className="toast-timer" aria-hidden="true">
+      {remaining}s
+      <i style={{ animationDuration: toastSeconds + 's' }} />
+    </small>
+  )
+}
+
 export function BookingPanel() {
   const [tickets, setTickets] = useState<Ticket[]>([])
   const [counts, setCounts] = useState<Record<string, number>>({})
   const [busy, setBusy] = useState(false)
   const [decline, setDecline] = useState(false)
-  const [message, setMessage] = useState('')
+  const [toast, setToast] = useState<{ success: boolean; text: string; closing?: boolean } | null>(null)
   const [offline, setOffline] = useState(false)
   const [retry, setRetry] = useState('')
   const quantity = Object.values(counts).reduce((sum, n) => sum + n, 0)
@@ -28,8 +50,18 @@ export function BookingPanel() {
     void refresh()
   }, [])
 
+  function dismissToast() {
+    setToast((current) => current && { ...current, closing: true })
+  }
+
+  useEffect(() => {
+    if (!toast || toast.closing) return
+    const timer = window.setTimeout(dismissToast, toastSeconds * 1000)
+    return () => window.clearTimeout(timer)
+  }, [toast])
+
   function change(id: string, count: number) {
-    setMessage('')
+    setToast(null)
     setCounts({ ...counts, [id]: count })
   }
 
@@ -37,7 +69,7 @@ export function BookingPanel() {
     const id = retry || crypto.randomUUID()
     const quantities = Object.fromEntries(Object.entries(counts).filter(([, n]) => n > 0))
     setBusy(true)
-    setMessage('')
+    setToast(null)
     try {
       const response = await fetch('/api/bookings', {
         method: 'POST',
@@ -47,17 +79,21 @@ export function BookingPanel() {
       const result = await response.json()
       if (response.status >= 500) throw new Error()
       setRetry('')
-      setMessage(
-        response.ok
+      setToast({
+        success: response.ok,
+        text: response.ok
           ? `Booked ${quantity} ticket${quantity === 1 ? '' : 's'} for $${result.total}.`
-          : result.message,
-      )
+          : result.message || 'Booking failed. Please try again.',
+      })
       if (response.ok || response.status === 409) setCounts({})
       setDecline(false)
       await refresh()
     } catch {
       setRetry(id)
-      setMessage('Could not confirm your booking. Retry to check the same order.')
+      setToast({
+        success: false,
+        text: 'Could not confirm your booking. Retry to check the same order.',
+      })
     } finally {
       setBusy(false)
     }
@@ -116,7 +152,23 @@ export function BookingPanel() {
       <button className="book" disabled={!quantity || busy || offline} onClick={submit}>
         {busy ? 'Booking…' : retry ? 'Retry booking' : 'Book tickets'}
       </button>
-      {message && <div role="status">{message}</div>}
+      {toast && (
+        <div
+          className={toast.success ? 'toast success' : 'toast error'}
+          data-closing={toast.closing}
+          onAnimationEnd={(event) => {
+            if (event.animationName === 'toast-out') setToast(null)
+          }}
+          role={toast.success ? 'status' : 'alert'}
+        >
+          <span aria-hidden="true">{toast.success ? '✓' : '!'}</span>
+          {toast.text}
+          <ToastTimer />
+          <button aria-label="Dismiss notification" onClick={dismissToast}>
+            ×
+          </button>
+        </div>
+      )}
     </section>
   )
 }

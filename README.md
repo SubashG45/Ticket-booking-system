@@ -4,9 +4,10 @@ A single concert with 20 VIP tickets ($100), 50 Front Row ($50) and 200 General 
 
 ## Run locally
 
-Use Node 22.13+ and a running PostgreSQL server. With a local Postgres role that can create databases, run:
+Use Node.js 26.15.1 and a running PostgreSQL server. With a local Postgres role that can create databases, run:
 
 ```sh
+nvm install 26.15.1
 createdb soundcheck
 cp .env.example .env
 ```
