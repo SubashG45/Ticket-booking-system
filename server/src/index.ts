@@ -1,6 +1,7 @@
 import express from 'express'
 import { Pool } from 'pg'
-import { book, BookingError, initialize, tiers } from './booking'
+import { book, BookingError } from './booking'
+import { initialize, tiers } from './inventory'
 
 const db = new Pool({ connectionString: process.env.DATABASE_URL })
 await initialize(db)
@@ -10,9 +11,14 @@ app.use(express.static('dist'))
 
 app.get('/api/tickets', async (_, res) => {
   const { rows } = await db.query('SELECT tier, remaining FROM inventory')
-  res.set('Cache-Control', 'no-store').json(tiers.map(({ id, name, price }) => ({
-    id, name, price, remaining: rows.find(row => row.tier === id).remaining
-  })))
+  res.set('Cache-Control', 'no-store').json(
+    tiers.map(({ id, name, price }) => ({
+      id,
+      name,
+      price,
+      remaining: rows.find((row) => row.tier === id).remaining,
+    })),
+  )
 })
 
 app.post('/api/bookings', async (req, res) => {

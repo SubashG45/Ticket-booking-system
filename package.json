@@ -3,9 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "tsc --noEmit && vite build",
-    "start": "tsx server.ts",
-    "test": "tsx --test booking.test.ts"
+    "build": "tsc --noEmit && vite build client --outDir ../dist --emptyOutDir",
+    "start": "node --env-file-if-exists=.env --import tsx server/src/index.ts",
+    "test": "node --env-file-if-exists=.env --import tsx --test server/tests/*.test.ts"
   },
   "dependencies": {
     "express": "^5.2.1",

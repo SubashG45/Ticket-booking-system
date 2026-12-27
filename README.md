@@ -8,15 +8,20 @@ Use Node 22.13+ and a running PostgreSQL server. With a local Postgres role that
 
 ```sh
 createdb soundcheck
-export DATABASE_URL=postgresql://localhost:5432/soundcheck
+cp .env.example .env
+```
+
+Update `DATABASE_URL` in `.env` with your PostgreSQL credentials, then run
+
+```sh
 npm ci
 npm run build
 npm start
 ```
 
-Open http://localhost:3000. The server creates the tables and seeds stock on first run. Adjust the connection URL if your database needs credentials.
+Open http://localhost:3000. The server creates the tables and seeds stock on first run.
 
-Run `npm test` in the same shell. The tests use a separate schema. One sends 20 requests for the last VIP ticket and checks that exactly one succeeds.
+Run `npm test` from the project root. The tests use a separate schema. One sends 20 requests for the last VIP ticket and checks that exactly one succeeds.
 
 ## Why bookings stay consistent
 
